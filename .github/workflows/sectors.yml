@@ -1,0 +1,28 @@
+# 섹터 강세 자료(sectors.json)를 매주 자동으로 계산
+name: sectors
+on:
+  schedule:
+    - cron: '23 22 * * 5'   # 토요일 07:23 (한국시간), 미국장이 끝난 뒤
+    - cron: '41 21 * * 6'   # 일요일 06:41, 토요일에 실패했을 때를 위해 한 번 더
+  push:
+    branches: [main]
+    paths: [sectors.py]      # 계산 코드를 고치면 최근 9주를 다시 계산
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sectors
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 sectors.py ${{ github.event_name == 'push' && '9' || '1' }}
+      - run: |
+          if [ -z "$(git status --porcelain sectors.json)" ]; then echo "바뀐 값 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sectors.json
+          git commit -m "sectors $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase
+          git push
