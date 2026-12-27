@@ -1,0 +1,13 @@
+name: probe-sector
+on:
+  push:
+    branches: [probe-sector]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 probe/probe.py
