@@ -7,7 +7,8 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: python3 probe/probe.py
+      - run: time python3 sectors.py 9 /tmp/s.json
+      - run: echo "JSON>>$(cat /tmp/s.json)<<"
