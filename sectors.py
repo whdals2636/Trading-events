@@ -81,7 +81,7 @@ def main():
                 try: R.append(kr(c))
                 except Exception: pass
                 time.sleep(0.05)
-            P['kr'].append((name, '네이버 테마 %s 종목 중간값' % full, R))
+            P['kr'].append((name, '네이버 테마 %s, %d종목 중간값' % (full, len(R)), R))
         except Exception as e: bad.append((name, repr(e)[:80]))
     for name, code in US:
         try: P['us'].append((name, code.split('.')[0], [us(code)]))
@@ -97,10 +97,11 @@ def main():
             L = []
             for name, b, R in P[k]:
                 V = [calc(r, m) for r in R]; a = [x for x, _ in V if x is not None]; c = [y for _, y in V if y is not None]
-                if a and c: L.append({'n': name, 'w': round(st.median(a), 2), 'm': round(st.median(c), 2), 'b': b + (' (%d개)' % len(a) if len(R) > 1 else '')})
+                if a and c: L.append({'n': name, 'w': round(st.median(a), 2), 'm': round(st.median(c), 2)})
             w['mk'][k] = {'idx': [[nm] + list(calc(r, m)) for nm, r in I[k]], 'sec': sorted(L, key=lambda x: -x['w'])}
         if i == 0 and (len(w['mk']['kr']['sec']) < 28 or len(w['mk']['us']['sec']) < 27): sys.exit('받은 섹터가 너무 적어서 저장하지 않음: %s' % bad)
         old[w['mon']] = w
-    json.dump({'weeks': [old[k] for k in sorted(old, reverse=True)][:30]}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    basis = {k: {name: b for name, b, _ in P[k]} for k in P}
+    json.dump({'basis': basis, 'weeks': [old[k] for k in sorted(old, reverse=True)][:30]}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('저장', out, '주', len(old), '못 받은 것', bad)
 if __name__ == '__main__': main()
